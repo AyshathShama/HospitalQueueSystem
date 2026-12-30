@@ -1,0 +1,26 @@
+@page
+@{
+    ViewData["Title"] = "Waiting Room Display";
+}
+
+<div class="container text-center mt-5">
+    <h1 class="display-3">Now Serving</h1>
+    <div id="currentToken" class="display-1 text-primary fw-bold my-5">---</div>
+    <h3 id="currentDept" class="text-muted">Please wait...</h3>
+    <h4 id="currentDoctor" class="text-secondary mt-2"></h4>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/queueHub")
+        .build();
+
+    connection.on("PatientCalled", function (token, department, doctor) {
+        document.getElementById("currentToken").innerText = token;
+        document.getElementById("currentDept").innerText = department + " Department";
+        document.getElementById("currentDoctor").innerText = doctor ? "Doctor: " + doctor : "";
+    });
+
+    connection.start().catch(err => console.error(err.toString()));
+</script>
